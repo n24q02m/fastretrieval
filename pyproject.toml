@@ -49,7 +49,7 @@ image = ["pillow>=13.0.0,<14.0"]
 server = [
     "fastapi>=0.165.0",
     "uvicorn>=0.54.0",
-    "pydantic>=2.14.3,<3",
+    "pydantic>=2.14.4,<3",
 ]
 all = ["fastretrieval[gguf,image,server]"]
 
@@ -66,8 +66,8 @@ dev = [
     "pytest-cov>=7.1.0",
     "pytest-xdist>=3.8.0",
     "pytest-timeout>=2.4.0",
-    "syrupy>=7.0.2",
-    "ruff>=0.17.5",
+    "syrupy>=7.0.3",
+    "ruff>=0.17.6",
     "ty>=0.0.107",
     # fastapi.testclient.TestClient drives the server tests over ASGI.
     "httpx>=0.28.1",
