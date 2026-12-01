@@ -1,0 +1,38 @@
+# VEX / time-bounded vulnerability exemptions for OSV-Scanner (reviewed 2026-12-01).
+# Every entry carries an expiry date and technical justification; real fixable
+# runtime vulnerabilities must be upgraded instead of ignored.
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-2447"
+effectiveUntil = 2027-03-01
+reason = "diskcache 5.6.3 has no fixed upstream release; used only for local model cache directory, never deserializes untrusted external data."
+
+[[IgnoredVulns]]
+id = "PYSEC-2025-217"
+effectiveUntil = 2027-03-01
+reason = "Offline converter-only dependency (fastretrieval/convert/requirements.txt, not installed in runtime package); transformers 4.x is constrained by huggingface-hub<1.0 / optimum-onnx."
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-2288"
+effectiveUntil = 2027-03-01
+reason = "Offline converter-only dependency (fastretrieval/convert/requirements.txt, not installed in runtime package); transformers 4.x is constrained by huggingface-hub<1.0 / optimum-onnx."
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-2289"
+effectiveUntil = 2027-03-01
+reason = "Offline converter-only dependency (fastretrieval/convert/requirements.txt, not installed in runtime package); transformers 4.x is constrained by huggingface-hub<1.0 / optimum-onnx."
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-2290"
+effectiveUntil = 2027-03-01
+reason = "Offline converter-only dependency (fastretrieval/convert/requirements.txt, not installed in runtime package); transformers 4.x is constrained by huggingface-hub<1.0 / optimum-onnx."
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-3929"
+effectiveUntil = 2027-03-01
+reason = "Offline converter-only dependency (fastretrieval/convert/requirements.txt, not installed in runtime package); transformers 4.x is constrained by huggingface-hub<1.0 / optimum-onnx."
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4174"
+effectiveUntil = 2027-03-01
+reason = "Offline converter-only dependency (fastretrieval/convert/requirements.txt, not installed in runtime package); transformers 4.x is constrained by huggingface-hub<1.0 / optimum-onnx."
