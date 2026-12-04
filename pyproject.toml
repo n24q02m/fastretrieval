@@ -68,7 +68,7 @@ dev = [
     "pytest-timeout>=2.4.0",
     "syrupy>=7.0.3",
     "ruff>=0.17.6",
-    "ty>=0.0.109",
+    "ty>=0.0.112",
     # fastapi.testclient.TestClient drives the server tests over ASGI.
     "httpx>=0.28.1",
     # The ONNX graph passes in fastretrieval.convert (cast fix-up, int8 and q4f16
