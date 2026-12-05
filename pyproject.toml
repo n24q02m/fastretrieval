@@ -70,7 +70,7 @@ dev = [
     "ruff>=0.17.6",
     "ty>=0.0.112",
     # fastapi.testclient.TestClient drives the server tests over ASGI.
-    "httpx>=0.28.1",
+    "httpx>=0.29.0",
     # The ONNX graph passes in fastretrieval.convert (cast fix-up, int8 and q4f16
     # quantization) run for real on tiny in-memory graphs in the unit suite; the
     # rest of convert/requirements.txt (torch, transformers, optimum) stays out.
