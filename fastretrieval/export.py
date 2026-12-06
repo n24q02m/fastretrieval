@@ -87,9 +87,7 @@ def export_to_onnx(
     model_cls = getattr(transformers, loader_name)
     model = model_cls.from_pretrained(
         model_id,
-        torch_dtype=torch.float32,
-        low_cpu_mem_usage=True,
-        device_map="cpu",
+        dtype=torch.float32,
     )
     if task == "causal-lm" and hasattr(model, "config"):
         model.config.use_cache = False

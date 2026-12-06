@@ -103,9 +103,7 @@ def test_export_mocked(tmp_path, task, loader_attr, output_name):
     assert (tmp_path / "exported" / "onnx" / "model.onnx").exists()
     loaders[loader_attr].from_pretrained.assert_called_once_with(
         "mock/model",
-        torch_dtype="float32",
-        low_cpu_mem_usage=True,
-        device_map="cpu",
+        dtype="float32",
     )
     fake_tokenizer.save_pretrained.assert_called_once_with(output_dir)
     fake_inner.config.save_pretrained.assert_called_once_with(output_dir)
