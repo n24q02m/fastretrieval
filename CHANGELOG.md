@@ -2,6 +2,72 @@
 
 <!-- version list -->
 
+## v1.18.0-beta.1 (2026-12-06)
+
+### Bug Fixes
+
+- Bump converter certifi/idna and add time-bounded VEX config for OSV-Scanner
+  ([#229](https://github.com/n24q02m/fastretrieval/pull/229),
+  [`ce54547`](https://github.com/n24q02m/fastretrieval/commit/ce545475df72ebbe9714895cbca03bd3a90543d0))
+
+- Constrain transformers below 5.25 in convert requirements
+  ([#235](https://github.com/n24q02m/fastretrieval/pull/235),
+  [`613c892`](https://github.com/n24q02m/fastretrieval/commit/613c89224ad909caf985b34a1e3d996f568111b9))
+
+- Load export model on cpu without accelerate
+  ([#236](https://github.com/n24q02m/fastretrieval/pull/236),
+  [`92682c9`](https://github.com/n24q02m/fastretrieval/commit/92682c9901713c7d311e8b7a7a01291fc303cc9b))
+
+- Pass --config=osv-scanner.toml and use effectiveUntil for OSV-Scanner
+  ([#229](https://github.com/n24q02m/fastretrieval/pull/229),
+  [`ce54547`](https://github.com/n24q02m/fastretrieval/commit/ce545475df72ebbe9714895cbca03bd3a90543d0))
+
+- Pin dockerfile digests and replace optimum-onnx with torch onnx export
+  ([#235](https://github.com/n24q02m/fastretrieval/pull/235),
+  [`613c892`](https://github.com/n24q02m/fastretrieval/commit/613c89224ad909caf985b34a1e3d996f568111b9))
+
+- Rename VEX config to osv-scanner.toml for OSV-Scanner auto-discovery
+  ([#229](https://github.com/n24q02m/fastretrieval/pull/229),
+  [`ce54547`](https://github.com/n24q02m/fastretrieval/commit/ce545475df72ebbe9714895cbca03bd3a90543d0))
+
+- **deps**: Lock file maintenance ([#234](https://github.com/n24q02m/fastretrieval/pull/234),
+  [`b8f5c8d`](https://github.com/n24q02m/fastretrieval/commit/b8f5c8de33c63ab14134a9e440701174e6cc4cbf))
+
+- **deps**: Lock file maintenance ([#231](https://github.com/n24q02m/fastretrieval/pull/231),
+  [`48027d2`](https://github.com/n24q02m/fastretrieval/commit/48027d2fe06c4a3b1db3fe803cbe91c8c73a44a8))
+
+- **deps**: Lock file maintenance ([#228](https://github.com/n24q02m/fastretrieval/pull/228),
+  [`6ec783a`](https://github.com/n24q02m/fastretrieval/commit/6ec783a3f78df4aa655640419a0a8a0f1f570bda))
+
+- **deps**: Lock file maintenance ([#226](https://github.com/n24q02m/fastretrieval/pull/226),
+  [`fd42527`](https://github.com/n24q02m/fastretrieval/commit/fd425276ddecd1f2c5afb0a6081d05f50b5ef9db))
+
+- **deps**: Update httpx to >=0.29.0 ([#233](https://github.com/n24q02m/fastretrieval/pull/233),
+  [`cbf7b3b`](https://github.com/n24q02m/fastretrieval/commit/cbf7b3ba35e445edebbda4deaf91316c1765dfa0))
+
+- **deps**: Update minor dependencies ([#225](https://github.com/n24q02m/fastretrieval/pull/225),
+  [`a45d52e`](https://github.com/n24q02m/fastretrieval/commit/a45d52e2db75d2ad04d99ef72b0f56e7c52ec63a))
+
+- **deps**: Update n24q02m/better-semantic-release action to v1.13.3
+  ([#227](https://github.com/n24q02m/fastretrieval/pull/227),
+  [`bde880d`](https://github.com/n24q02m/fastretrieval/commit/bde880db38f1042bc64a85cf404f43ffef1e7b34))
+
+- **deps**: Update patch dependencies ([#230](https://github.com/n24q02m/fastretrieval/pull/230),
+  [`2cd0783`](https://github.com/n24q02m/fastretrieval/commit/2cd07837331e035fd86d3e803938f06def522526))
+
+- **deps**: Update patch dependencies ([#224](https://github.com/n24q02m/fastretrieval/pull/224),
+  [`dbdd592`](https://github.com/n24q02m/fastretrieval/commit/dbdd5922a3e1e23a80c3a1340224895630a3f8cc))
+
+- **deps**: Update ty to >=0.0.112 ([#232](https://github.com/n24q02m/fastretrieval/pull/232),
+  [`be8f3df`](https://github.com/n24q02m/fastretrieval/commit/be8f3dfdd0bec701ee1a546c0fe434b3c5d8f6ae))
+
+### Features
+
+- Apply CICD-2026 Wave 5 hardening and pin better-semantic-release v1.15.0
+  ([#229](https://github.com/n24q02m/fastretrieval/pull/229),
+  [`ce54547`](https://github.com/n24q02m/fastretrieval/commit/ce545475df72ebbe9714895cbca03bd3a90543d0))
+
+
 ## v1.17.0 (2026-11-27)
 
 
