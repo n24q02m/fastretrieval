@@ -4,7 +4,7 @@ Every artifact is a real ONNX model built with ``onnx.helper``, saved under ``tm
 executed by ``onnx.reference``; tokenizers are real ``tokenizers`` files and manifests are read
 back from disk. Only boundaries the unit suite cannot run are replaced, and each
 ``install_fake_*`` helper names its boundary: onnxruntime (no CPython 3.15 wheel), torch,
-transformers, optimum, modal, gguf and the llama.cpp subprocesses (heavy or native), and the
+transformers, modal, gguf and the llama.cpp subprocesses (heavy or native), and the
 Hugging Face downloads (network).
 """
 
@@ -379,7 +379,12 @@ class FakeTokenizer:
 
     def __init__(self, directory, calls):
         self.directory = Path(directory)
-        self._json = (self.directory / "tokenizer.json").read_text(encoding="utf-8")
+        tok_file = self.directory / "tokenizer.json"
+        self._json = (
+            tok_file.read_text(encoding="utf-8")
+            if tok_file.exists()
+            else make_tokenizer().to_str()
+        )
         self._calls = calls
         self._backend = Tokenizer.from_str(self._json)
         self.unk_token_id = self._backend.token_to_id("[UNK]")
@@ -404,13 +409,16 @@ class FakeTokenizer:
         return batch
 
     def save_pretrained(self, directory):
-        for name in ("tokenizer.json", "tokenizer_config.json"):
-            shutil.copy2(self.directory / name, Path(directory) / name)
+        dest = Path(directory)
+        (dest / "tokenizer.json").write_text(self._json, encoding="utf-8")
+        tok_cfg = self.directory / "tokenizer_config.json"
+        if tok_cfg.exists():
+            shutil.copy2(tok_cfg, dest / "tokenizer_config.json")
 
 
 def install_fake_torch(monkeypatch):
     """The fake exporter traces the module, then writes the traced head as a real graph."""
-    record = SimpleNamespace(exports=[], normalize=[])
+    record = SimpleNamespace(exports=[], normalize=[], external_data=False, version="2.15.0")
 
     def normalize(tensor, *, p, dim):
         record.normalize.append({"p": p, "dim": dim})
@@ -424,9 +432,28 @@ def install_fake_torch(monkeypatch):
             {"args": [np.asarray(arg) for arg in args], "path": Path(path), "traced": traced}
             | options
         )
-        head = np.asarray(module.head.weight.data).T
-        graph = token_logits_graph(module.body.table, head, position=-1)
-        save_model(graph, Path(path), opset=options["opset_version"])
+        if hasattr(module, "head"):
+            head = np.asarray(module.head.weight.data).T
+            graph = token_logits_graph(module.body.table, head, position=-1)
+        elif isinstance(getattr(module, "inner", None), FakeClassifier):
+            graph = token_logits_graph(EMBEDDINGS, CLASSIFIER, position=0)
+        else:
+            graph = hidden_state_graph()
+        save_model(
+            graph,
+            Path(path),
+            opset=options["opset_version"],
+            external_data=record.external_data,
+        )
+
+    real_version = importlib.metadata.version
+
+    def version(name):
+        if name != "torch":
+            return real_version(name)
+        if record.version is None:
+            raise importlib.metadata.PackageNotFoundError(name)
+        return record.version
 
     # Boundary (b): torch is not a test dependency (and has no wheel for every CI row).
     install_module(
@@ -444,6 +471,7 @@ def install_fake_torch(monkeypatch):
         ),
         onnx=SimpleNamespace(export=export),
     )
+    monkeypatch.setattr(onnx_module.importlib.metadata, "version", version)
     return record
 
 
@@ -470,43 +498,6 @@ def install_fake_transformers(monkeypatch):
         ),
         AutoModelForCausalLM=loader("AutoModelForCausalLM", FakeCausalLM),
     )
-    return record
-
-
-# ---------------------------------------------------------------------------
-# Boundary (b): optimum
-# ---------------------------------------------------------------------------
-def install_fake_optimum(monkeypatch):
-    """``main_export`` writes a real graph at the export root, as recent optimum does."""
-    record = SimpleNamespace(exports=[], external_data=False, version="1.27.0")
-
-    def main_export(model_id, *, output, task, opset):
-        record.exports.append(
-            {"model_id": model_id, "output": Path(output), "task": task, "opset": opset}
-        )
-        if task == "text-classification":
-            graph = token_logits_graph(EMBEDDINGS, CLASSIFIER, position=0)
-        else:
-            graph = hidden_state_graph()
-        root = Path(output)
-        save_model(graph, root / "model.onnx", opset=opset, external_data=record.external_data)
-        (root / "tokenizer.json").write_text(make_tokenizer().to_str(), encoding="utf-8")
-
-    real_version = importlib.metadata.version
-
-    def version(name):
-        if name != "optimum":
-            return real_version(name)
-        if record.version is None:
-            raise importlib.metadata.PackageNotFoundError(name)
-        return record.version
-
-    # Boundary (b): optimum (with the torch export under it) is not a test dependency.
-    install_module(monkeypatch, "optimum")
-    install_module(monkeypatch, "optimum.exporters")
-    install_module(monkeypatch, "optimum.exporters.onnx", main_export=main_export)
-    # Boundary (b): the optimum version comes from installed package metadata.
-    monkeypatch.setattr(onnx_module.importlib.metadata, "version", version)
     return record
 
 
@@ -730,7 +721,6 @@ def stack(monkeypatch):
         ort=install_fake_onnxruntime(monkeypatch),
         torch=install_fake_torch(monkeypatch),
         transformers=install_fake_transformers(monkeypatch),
-        optimum=install_fake_optimum(monkeypatch),
     )
 
 
@@ -744,7 +734,7 @@ def manifest_fields(directory, *keys):
 # ---------------------------------------------------------------------------
 def test_convert_onnx_exports_quantizes_and_promotes_a_local_model(tmp_path, stack):
     source = write_model_dir(tmp_path / "tiny-bert", model_type="bert")
-    stack.optimum.external_data = True
+    stack.torch.external_data = True
     out = tmp_path / "artifacts" / "tiny-bert-onnx"
 
     sizes = convert_onnx(str(source), out, pooling="mean", normalization=True)
@@ -789,18 +779,22 @@ def test_convert_onnx_exports_quantizes_and_promotes_a_local_model(tmp_path, sta
         "max_seq_len": 16,
         "artifact_formats": ["onnx"],
         "quantization": "int8,q4f16",
-        "exporter_version": "optimum 1.27.0",
+        "exporter_version": "torch-onnx 2.15.0",
         "variants": ["int8", "q4f16"],
     }
 
-    (export,) = stack.optimum.exports
-    staging = export["output"]
-    assert export == {
-        "model_id": str(source),
-        "output": staging,
-        "task": "feature-extraction",
-        "opset": 21,
-    }
+    (export,) = stack.torch.exports
+    staging = export["path"].parent.parent
+    assert export["output_names"] == ["last_hidden_state"]
+    assert export["opset_version"] == 21
+    assert stack.transformers.loads == [
+        ("AutoTokenizer", str(source), {}),
+        (
+            "AutoModel",
+            str(source),
+            {"torch_dtype": np.float32, "low_cpu_mem_usage": True, "device_map": "cpu"},
+        ),
+    ]
     assert staging.name == "artifact"
     assert staging.parent.name.startswith(".tiny-bert-onnx.staging-")
     assert staging.parent.parent == out.parent
@@ -850,7 +844,7 @@ def test_convert_onnx_fetches_missing_tokenizer_files_for_a_hub_cross_encoder(
 ):
     hub = install_fake_hub(monkeypatch, tmp_path / "hub")
     repo = hub.publish("acme/tiny-cross", model_type="bert")
-    stack.optimum.version = None
+    stack.torch.version = None
     out = tmp_path / "artifacts" / "tiny-cross-onnx"
 
     sizes = convert_onnx(
@@ -876,12 +870,16 @@ def test_convert_onnx_fetches_missing_tokenizer_files_for_a_hub_cross_encoder(
         ("hf_hub_download", "acme/tiny-cross", "config.json"),
         ("hf_hub_download", "acme/tiny-cross", "tokenizer_config.json"),
     ]
-    (export,) = stack.optimum.exports
-    assert (export["model_id"], export["task"], export["opset"]) == (
-        "acme/tiny-cross",
-        "text-classification",
-        21,
-    )
+    (export,) = stack.torch.exports
+    assert (export["output_names"], export["opset_version"]) == (["logits"], 21)
+    assert stack.transformers.loads == [
+        ("AutoTokenizer", "acme/tiny-cross", {}),
+        (
+            "AutoModelForSequenceClassification",
+            "acme/tiny-cross",
+            {"torch_dtype": np.float32, "low_cpu_mem_usage": True, "device_map": "cpu"},
+        ),
+    ]
     assert stack.ort.nbits == []
     assert manifest_fields(
         out,
@@ -902,7 +900,7 @@ def test_convert_onnx_fetches_missing_tokenizer_files_for_a_hub_cross_encoder(
         "output_dim": 1,
         "output_shape": [1],
         "quantization": "int8",
-        "exporter_version": "optimum unknown",
+        "exporter_version": "torch-onnx unknown",
         "variants": ["int8"],
     }
     for name in ("config.json", "tokenizer_config.json"):
@@ -953,13 +951,13 @@ def test_convert_onnx_keeps_a_non_empty_output_directory_and_removes_its_staging
 
 def test_convert_onnx_lists_every_missing_conversion_dependency(tmp_path, monkeypatch):
     source = write_model_dir(tmp_path / "tiny-bert", model_type="bert")
-    for name in ("torch", "transformers", "optimum", "onnxruntime"):
+    for name in ("torch", "transformers", "onnxruntime"):
         # Boundary (a)/(b): a None entry makes find_spec report the package as not installed.
         monkeypatch.setitem(sys.modules, name, None)
 
     with pytest.raises(
         ImportError,
-        match=r"Missing conversion dependencies: torch, transformers, optimum, onnxruntime\.",
+        match=r"Missing conversion dependencies: torch, transformers, onnxruntime\.",
     ):
         convert_onnx(str(source), tmp_path / "out", pooling="mean", normalization=True)
 
@@ -981,7 +979,6 @@ def test_convert_onnx_exports_a_yes_no_head_from_a_causal_lm(tmp_path, stack):
     )
 
     assert list(sizes) == ["int8"]
-    assert stack.optimum.exports == []
     head = LM_HEAD[[VOCAB["no"], VOCAB["yes"]]].T
     (export,) = stack.torch.exports
     assert export["path"].parts[-2:] == ("onnx", "model.onnx")

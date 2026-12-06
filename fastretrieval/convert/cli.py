@@ -18,7 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
     onnx.add_argument(
         "--task",
         default="feature-extraction",
-        help="optimum export task (default: feature-extraction)",
+        help="export task (default: feature-extraction)",
     )
     onnx.add_argument(
         "--modality",

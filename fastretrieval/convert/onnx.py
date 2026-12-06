@@ -1,7 +1,7 @@
 """Export ONNX rồi lượng tử hoá xuống INT8 và Q4F16.
 
-Bước export FP32 dùng optimum vì nó xử lý được kiến trúc tuỳ ý; hai bước
-lượng tử hoá là phần optimum không làm.
+Bước export FP32 dùng ``torch.onnx.export`` với các model ``transformers``;
+hai bước lượng tử hoá tiếp theo dùng ONNX Runtime.
 """
 
 from __future__ import annotations
@@ -22,9 +22,9 @@ VALID_VARIANTS = ("int8", "q4f16")
 
 def _exporter_version() -> str:
     try:
-        return f"optimum {importlib.metadata.version('optimum')}"
+        return f"torch-onnx {importlib.metadata.version('torch')}"
     except importlib.metadata.PackageNotFoundError:
-        return "optimum unknown"
+        return "torch-onnx unknown"
 
 
 def _promote_artifact_directory(staging_dir: Path, out_dir: Path) -> None:
@@ -159,7 +159,7 @@ def convert_onnx(
     Args:
         source: model id trên HuggingFace hoặc thư mục local.
         out_dir: thư mục kết quả.
-        task: task export của optimum.
+        task: task export (``feature-extraction``, ``text-classification``, ``causal-lm``).
         modality: modality đã khai báo trong contract.
         variants: tập con của ``("int8", "q4f16")``; None nghĩa là cả hai.
         pooling: pooling tường minh; không được tự đoán khi profile thiếu.
@@ -187,7 +187,7 @@ def convert_onnx(
     from fastretrieval.convert.profiles import exporter_task, resolve_profile
 
     profile = resolve_profile(source, task=task, modality=modality)
-    require_convert_deps("torch", "transformers", "optimum", "onnx", "onnxruntime")
+    require_convert_deps("torch", "transformers", "onnx", "onnxruntime")
 
     out_dir = Path(out_dir)
     contract = profile.build_contract(
@@ -219,7 +219,7 @@ def convert_onnx(
             export_to_onnx(source, str(staging_dir), task=exporter_task(task), opset=21)
             fp32_path = onnx_dir / "model.onnx"
             if not fp32_path.exists():
-                raise FileNotFoundError(f"optimum did not write {fp32_path}")
+                raise FileNotFoundError(f"torch.onnx exporter did not write {fp32_path}")
 
         _ensure_tokenizer_files(source, staging_dir, contract.tokenizer_files)
 

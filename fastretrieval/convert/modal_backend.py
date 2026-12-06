@@ -17,15 +17,14 @@ from typing import Any
 BACKENDS = ("local", "modal")
 
 _IMAGE_PACKAGES = (
-    "torch>=2.4",
-    "transformers>=4.47",
-    "optimum-onnx[onnxruntime]>=0.1.0",
-    "onnx>=1.17",
-    "onnxruntime[quantization]>=1.21",
-    "onnx-ir>=0.2.0",
-    "onnxconverter-common>=1.14",
-    "huggingface-hub>=0.30",
-    "gguf>=0.6",
+    "torch>=2.15.0",
+    "transformers>=5.10.0",
+    "onnx>=1.23.2",
+    "onnxruntime[quantization]>=1.32.0",
+    "onnx-ir>=1.1.0",
+    "onnxconverter-common>=1.16.0",
+    "huggingface-hub>=1.33.0,<2.0",
+    "gguf>=0.19.0",
     "loguru>=0.7",
 )
 _REMOTE_OUTPUT = "/mnt/output/artifact"

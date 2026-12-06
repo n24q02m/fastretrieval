@@ -307,14 +307,14 @@ def test_manifest_writer_cleans_temporary_file_after_serialization_failure(tmp_p
     assert not list(tmp_path.glob(".fastretrieval-manifest.json.*.tmp"))
 
 
-def test_contract_task_translates_to_the_optimum_exporter_task():
+def test_contract_task_translates_to_the_exporter_task():
     """A cross-encoder contract exports as text-classification, not as itself."""
     from fastretrieval.convert.profiles import exporter_task
 
     assert exporter_task("cross_encoder") == "text-classification"
     assert exporter_task("dense") == "feature-extraction"
     assert exporter_task("generative_reranker") == "causal-lm"
-    # A task optimum already knows is passed through untouched.
+    # A task the exporter already knows is passed through untouched.
     assert exporter_task("text-classification") == "text-classification"
 
 
