@@ -792,7 +792,7 @@ def test_convert_onnx_exports_quantizes_and_promotes_a_local_model(tmp_path, sta
         (
             "AutoModel",
             str(source),
-            {"torch_dtype": np.float32, "low_cpu_mem_usage": True, "device_map": "cpu"},
+            {"dtype": np.float32},
         ),
     ]
     assert staging.name == "artifact"
@@ -877,7 +877,7 @@ def test_convert_onnx_fetches_missing_tokenizer_files_for_a_hub_cross_encoder(
         (
             "AutoModelForSequenceClassification",
             "acme/tiny-cross",
-            {"torch_dtype": np.float32, "low_cpu_mem_usage": True, "device_map": "cpu"},
+            {"dtype": np.float32},
         ),
     ]
     assert stack.ort.nbits == []
@@ -1001,7 +1001,7 @@ def test_convert_onnx_exports_a_yes_no_head_from_a_causal_lm(tmp_path, stack):
         (
             "AutoModelForCausalLM",
             str(source),
-            {"torch_dtype": np.float32, "low_cpu_mem_usage": True, "device_map": "cpu"},
+            {"dtype": np.float32},
         ),
     ]
     assert stack.transformers.tokenizer_calls == [("hello world", {"return_tensors": "pt"})]

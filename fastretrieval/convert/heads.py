@@ -60,9 +60,7 @@ def export_yes_no_head(
     logger.info("yes token id {}, no token id {}", yes_id, no_id)
     model = AutoModelForCausalLM.from_pretrained(
         source,
-        torch_dtype=torch.float32,
-        low_cpu_mem_usage=True,
-        device_map="cpu",
+        dtype=torch.float32,
     )
     model.config.use_cache = False
     model.eval()
