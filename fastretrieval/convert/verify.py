@@ -315,7 +315,7 @@ def _reference_embeddings(source: str, contract: ModelContract) -> np.ndarray:
     tokenizer = AutoTokenizer.from_pretrained(source)
     if contract.task == "cross_encoder":
         # Cross-encoder chuẩn ms-marco export AutoModelForSequenceClassification
-        # (optimum task=text-classification); đầu ra đối chiếu là logits thô,
+        # (task=text-classification); đầu ra đối chiếu là logits thô,
         # không phải hidden states — model class thực quyết định ngữ nghĩa output.
         from transformers import AutoModelForSequenceClassification
 
