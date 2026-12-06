@@ -1,5 +1,5 @@
 torch>=2.15.0
-transformers>=5.10.0
+transformers>=5.10.0,<5.25.0
 onnx>=1.23.2
 onnxruntime[quantization]>=1.32.0,<1.33; python_version < "3.11"
 onnxruntime[quantization]>=1.32.0; python_version >= "3.11"
