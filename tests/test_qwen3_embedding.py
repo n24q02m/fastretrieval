@@ -1,12 +1,15 @@
 """Unit tests for Qwen3TextEmbedding model registration, configuration, and post-processing."""
 
 import inspect
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 from tokenizers import Tokenizer
 
+import fastretrieval.common.onnx_model as onnx_model_module
 from fastretrieval.common.onnx_model import OnnxOutputContext
+from fastretrieval.common.types import Device
 from fastretrieval.text.qwen3_embedding import (
     DEFAULT_TASK,
     QUERY_INSTRUCTION_TEMPLATE,
@@ -200,3 +203,170 @@ class TestQwen3TextEmbeddingThroughRuntime:
         assert worker.model.threads == 1
         assert idx == 5
         assert output.model_output.shape == (1, 2, 4)
+
+
+_QWEN3_Q4F16_MODEL = "n24q02m/Qwen3-Embedding-0.6B-ONNX-Q4F16"
+
+
+class _ProviderSession(StubSession):
+    def __init__(self, compute, providers: list[str]) -> None:
+        super().__init__(compute)
+        self._providers = providers
+
+    def get_providers(self) -> list[str]:
+        return self._providers
+
+
+def _install_provider_runtime(
+    monkeypatch: pytest.MonkeyPatch,
+    cuda_session: _ProviderSession,
+    cpu_session: _ProviderSession,
+    available: list[str] | None = None,
+) -> list[list[str]]:
+    opened_providers: list[list[str]] = []
+
+    def open_session(path: str, providers: list[str], sess_options: object) -> _ProviderSession:
+        opened_providers.append(list(providers))
+        if "CPUExecutionProvider" in providers:
+            return cpu_session
+        return cuda_session
+
+    runtime = SimpleNamespace(
+        get_available_providers=lambda: (
+            available or ["CUDAExecutionProvider", "CPUExecutionProvider"]
+        ),
+        SessionOptions=SimpleNamespace,
+        GraphOptimizationLevel=SimpleNamespace(ORT_ENABLE_ALL=99),
+        ExecutionMode=SimpleNamespace(ORT_PARALLEL=1),
+        InferenceSession=open_session,
+    )
+    monkeypatch.setattr(onnx_model_module, "ort", runtime)
+    return opened_providers
+
+
+class TestQwen3Q4F16CudaGuard:
+    def test_auto_cuda_all_zero_falls_back_to_cpu(self, tmp_path, monkeypatch):
+        model_dir = tmp_path / "q4f16_zero"
+        vocab = write_tokenizer_files(model_dir, _PROMPT_WORDS)
+        cuda_sess = _ProviderSession(
+            lambda feed: np.zeros(
+                (feed["input_ids"].shape[0], feed["input_ids"].shape[1], 4), dtype=np.float32
+            ),
+            providers=["CUDAExecutionProvider", "CPUExecutionProvider"],
+        )
+        cpu_sess = _ProviderSession(
+            _hidden_state_from_token_ids, providers=["CPUExecutionProvider"]
+        )
+        opened = _install_provider_runtime(monkeypatch, cuda_sess, cpu_sess)
+
+        with pytest.warns(RuntimeWarning, match="falling back to CPUExecutionProvider"):
+            model = Qwen3TextEmbedding(
+                _QWEN3_Q4F16_MODEL,
+                cache_dir=str(tmp_path / "cache"),
+                specific_model_path=str(model_dir),
+            )
+
+        assert opened == [["CUDAExecutionProvider"], ["CPUExecutionProvider"]]
+        assert model.model is cpu_sess
+        (emb,) = list(model.embed("alpha"))
+        np.testing.assert_allclose(emb, _unit([vocab["alpha"], 1, 2, 2]), rtol=1e-6)
+
+    def test_auto_cuda_non_finite_falls_back_to_cpu(self, tmp_path, monkeypatch):
+        model_dir = tmp_path / "q4f16_nan"
+        write_tokenizer_files(model_dir, _PROMPT_WORDS)
+        cuda_sess = _ProviderSession(
+            lambda feed: np.full(
+                (feed["input_ids"].shape[0], feed["input_ids"].shape[1], 4),
+                np.nan,
+                dtype=np.float32,
+            ),
+            providers=["CUDAExecutionProvider"],
+        )
+        cpu_sess = _ProviderSession(
+            _hidden_state_from_token_ids, providers=["CPUExecutionProvider"]
+        )
+        opened = _install_provider_runtime(monkeypatch, cuda_sess, cpu_sess)
+
+        with pytest.warns(RuntimeWarning, match="degenerate"):
+            model = Qwen3TextEmbedding(
+                _QWEN3_Q4F16_MODEL,
+                cache_dir=str(tmp_path / "cache"),
+                specific_model_path=str(model_dir),
+            )
+
+        assert opened == [["CUDAExecutionProvider"], ["CPUExecutionProvider"]]
+        assert model.model is cpu_sess
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"cuda": True},
+            {"cuda": Device.CUDA},
+            {"providers": ["CUDAExecutionProvider"]},
+        ],
+    )
+    def test_explicit_cuda_all_zero_raises_runtime_error(self, tmp_path, monkeypatch, kwargs):
+        model_dir = tmp_path / "q4f16_explicit"
+        write_tokenizer_files(model_dir, _PROMPT_WORDS)
+        cuda_sess = _ProviderSession(
+            lambda feed: np.zeros(
+                (feed["input_ids"].shape[0], feed["input_ids"].shape[1], 4), dtype=np.float32
+            ),
+            providers=["CUDAExecutionProvider"],
+        )
+        cpu_sess = _ProviderSession(
+            _hidden_state_from_token_ids, providers=["CPUExecutionProvider"]
+        )
+        _install_provider_runtime(monkeypatch, cuda_sess, cpu_sess)
+
+        with pytest.raises(RuntimeError, match="CPUExecutionProvider"):
+            Qwen3TextEmbedding(
+                _QWEN3_Q4F16_MODEL,
+                cache_dir=str(tmp_path / "cache"),
+                specific_model_path=str(model_dir),
+                **kwargs,
+            )
+
+    def test_valid_cuda_output_keeps_cuda_session(self, tmp_path, monkeypatch):
+        model_dir = tmp_path / "q4f16_valid"
+        write_tokenizer_files(model_dir, _PROMPT_WORDS)
+        cuda_sess = _ProviderSession(
+            _hidden_state_from_token_ids,
+            providers=["CUDAExecutionProvider"],
+        )
+        cpu_sess = _ProviderSession(
+            _hidden_state_from_token_ids, providers=["CPUExecutionProvider"]
+        )
+        opened = _install_provider_runtime(monkeypatch, cuda_sess, cpu_sess)
+
+        model = Qwen3TextEmbedding(
+            _QWEN3_Q4F16_MODEL,
+            cache_dir=str(tmp_path / "cache"),
+            specific_model_path=str(model_dir),
+        )
+
+        assert opened == [["CUDAExecutionProvider"]]
+        assert model.model is cuda_sess
+        assert len(cuda_sess.feeds) == 1
+
+    def test_non_q4f16_on_cuda_skips_probe(self, tmp_path, monkeypatch):
+        model_dir = tmp_path / "int8_cuda"
+        write_tokenizer_files(model_dir, _PROMPT_WORDS)
+        cuda_sess = _ProviderSession(
+            _hidden_state_from_token_ids,
+            providers=["CUDAExecutionProvider"],
+        )
+        cpu_sess = _ProviderSession(
+            _hidden_state_from_token_ids, providers=["CPUExecutionProvider"]
+        )
+        opened = _install_provider_runtime(monkeypatch, cuda_sess, cpu_sess)
+
+        model = Qwen3TextEmbedding(
+            _QWEN3_EMBED_MODEL,
+            cache_dir=str(tmp_path / "cache"),
+            specific_model_path=str(model_dir),
+        )
+
+        assert opened == [["CUDAExecutionProvider"]]
+        assert model.model is cuda_sess
+        assert cuda_sess.feeds == []

@@ -12,12 +12,16 @@ Key differences from standard text embedding models:
   - MRL: pass ``dim=256`` (or any value 32-1024) to ``embed()`` / ``query_embed()``
 """
 
+import warnings
 from collections.abc import Iterable
 from typing import Any
 
+import numpy as np
+from loguru import logger
+
 from fastretrieval.common.model_description import DenseModelDescription, ModelSource
-from fastretrieval.common.onnx_model import OnnxOutputContext
-from fastretrieval.common.types import NumpyArray
+from fastretrieval.common.onnx_model import OnnxOutputContext, OnnxSessionConfig
+from fastretrieval.common.types import Device, NumpyArray
 from fastretrieval.common.utils import last_token_pool, normalize
 from fastretrieval.text.onnx_embedding import OnnxTextEmbedding, OnnxTextEmbeddingWorker
 
@@ -83,6 +87,49 @@ class Qwen3TextEmbedding(OnnxTextEmbedding):
     @classmethod
     def _list_supported_models(cls) -> list[DenseModelDescription]:
         return supported_qwen3_models
+
+    def _probe_cuda_q4f16_output(self) -> bool:
+        """Verify a CUDA Q4F16 session emits finite, non-zero pooled embeddings."""
+        probe_out = self.onnx_embed(["probe"])
+        assert probe_out.attention_mask is not None
+        pooled = last_token_pool(probe_out.model_output, probe_out.attention_mask)
+        return bool(np.isfinite(pooled).all() and float(np.linalg.norm(pooled)) > 1e-12)
+
+    def load_onnx_model(self) -> None:
+        super().load_onnx_model()
+        assert self.model is not None
+        is_q4f16 = "q4f16" in self.model_description.model_file.lower()
+        if not is_q4f16 or "CUDAExecutionProvider" not in self.model.get_providers():
+            return
+        if self._probe_cuda_q4f16_output():
+            return
+
+        auto_selected = self.providers is None and self.cuda == Device.AUTO
+        if not auto_selected:
+            raise RuntimeError(
+                f"CUDAExecutionProvider produced degenerate (all-zero or non-finite) output "
+                f"for {self.model_name} ({self.model_description.model_file}). "
+                "Pass cuda=False (Device.CPU) or providers=['CPUExecutionProvider'] instead."
+            )
+
+        msg = (
+            f"CUDAExecutionProvider produced degenerate (all-zero or non-finite) output "
+            f"for {self.model_name} ({self.model_description.model_file}); "
+            "falling back to CPUExecutionProvider."
+        )
+        warnings.warn(msg, RuntimeWarning, stacklevel=2)
+        logger.warning(msg)
+        self._load_onnx_model(
+            model_dir=self._model_dir,
+            model_file=self.model_description.model_file,
+            config=OnnxSessionConfig(
+                threads=self.threads,
+                providers=["CPUExecutionProvider"],
+                cuda=Device.CPU,
+                device_id=None,
+                extra_session_options=self._extra_session_options,
+            ),
+        )
 
     def _post_process_onnx_output(
         self, output: OnnxOutputContext, **kwargs: Any
