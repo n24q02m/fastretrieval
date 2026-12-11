@@ -2,6 +2,31 @@
 
 <!-- version list -->
 
+## v1.18.1-beta.1 (2026-12-11)
+
+### Bug Fixes
+
+- Guard Qwen3 Q4F16 against silent all-zero CUDA output
+  ([#237](https://github.com/n24q02m/fastretrieval/pull/237),
+  [`8b03249`](https://github.com/n24q02m/fastretrieval/commit/8b0324946b550a0a654be4426b1afb54f7da8708))
+
+- **deps**: Update ghcr.io/astral-sh/uv:latest docker digest to c27ad01
+  ([#241](https://github.com/n24q02m/fastretrieval/pull/241),
+  [`3ed76a0`](https://github.com/n24q02m/fastretrieval/commit/3ed76a02f504529311b0f36db2bde857c149814a))
+
+- **deps**: Update minor dependencies ([#239](https://github.com/n24q02m/fastretrieval/pull/239),
+  [`592556b`](https://github.com/n24q02m/fastretrieval/commit/592556b0307e32486ac8c42cac08011d1b1c0715))
+
+- **deps**: Update patch dependencies ([#242](https://github.com/n24q02m/fastretrieval/pull/242),
+  [`54d2b94`](https://github.com/n24q02m/fastretrieval/commit/54d2b94be12e4828f8955550315ae2db04eaf8d3))
+
+- **deps**: Update patch dependencies ([#238](https://github.com/n24q02m/fastretrieval/pull/238),
+  [`12ddfe1`](https://github.com/n24q02m/fastretrieval/commit/12ddfe1f476c58b14b661b497874d5c22188d5eb))
+
+- **deps**: Update ty to >=1.1.0 ([#243](https://github.com/n24q02m/fastretrieval/pull/243),
+  [`2be21c7`](https://github.com/n24q02m/fastretrieval/commit/2be21c70577703a5c055e816fb6b4cd27c409e3a))
+
+
 ## v1.18.0 (2026-12-06)
 
 
