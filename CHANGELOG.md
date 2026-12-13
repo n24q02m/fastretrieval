@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v1.18.2-beta.1 (2026-12-13)
+
+### Bug Fixes
+
+- Validate default and runtime dims in embed endpoint
+  ([#244](https://github.com/n24q02m/fastretrieval/pull/244),
+  [`c194c09`](https://github.com/n24q02m/fastretrieval/commit/c194c096d725950bcdbb2904859c1a0e8de6910c))
+
+
 ## v1.18.1 (2026-12-11)
 
 
