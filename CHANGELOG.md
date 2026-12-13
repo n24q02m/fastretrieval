@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v1.18.3-beta.1 (2026-12-13)
+
+### Bug Fixes
+
+- Add bump-taps CD job and harden CPU Q4F16 session options
+  ([#245](https://github.com/n24q02m/fastretrieval/pull/245),
+  [`6dbb5cb`](https://github.com/n24q02m/fastretrieval/commit/6dbb5cb5def1d97dc8673fb85b1511eb4956b930))
+
+
 ## v1.18.2 (2026-12-13)
 
 
