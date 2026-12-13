@@ -188,3 +188,15 @@ def test_backend_failure_maps_to_503(client, monkeypatch: pytest.MonkeyPatch) ->
     resp = client[0].post("/embed", json={"input": ["x"]})
     assert resp.status_code == 503
     assert "download failed" in resp.json()["detail"]
+
+
+def test_embed_rejects_dims_above_model_native_with_400(
+    client, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real_session = registry.Session("n24q02m/fr-all-MiniLM-L6-v2", "embed")
+    monkeypatch.setattr(registry, "get_backend", lambda r, k: real_session)
+    resp = client[0].post(
+        "/embed", json={"model": "minilm-l6-v2", "input": ["hello"], "dims": 512}
+    )
+    assert resp.status_code == 400
+    assert "between 32 and 384" in resp.json()["detail"]

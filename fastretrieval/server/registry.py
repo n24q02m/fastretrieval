@@ -49,6 +49,23 @@ RERANK_MODELS: dict[str, str] = {
 THREADS_ENV = "FASTRETRIEVAL_THREADS"
 
 
+def default_dims(model_name: str) -> int:
+    """Return the native output dimension for a registered embedding model.
+
+    Falls back to ``DIM_MAX`` for custom/local models or lightweight test doubles
+    not exposing ``get_embedding_size`` so ``Session.embed`` validates against the
+    loaded model's runtime width once initialized.
+    """
+    resolved = resolve_model(model_name, "embed")
+    getter = getattr(TextEmbedding, "get_embedding_size", None)
+    if getter is None:
+        return DIM_MAX
+    try:
+        return getter(resolved)
+    except ValueError:
+        return DIM_MAX
+
+
 def check_dims(dims: int, native: int = DIM_MAX) -> int:
     """Validate the requested output dimensionality against MRL bounds."""
     if dims < DIM_MIN or dims > native:
@@ -128,9 +145,15 @@ class Session:
             )
         return self._model
 
-    def embed(self, texts: list[str], dims: int = DIM_MAX) -> list[list[float]]:
-        check_dims(dims)
-        return as_float_matrix(self._model_instance().embed(texts, dim=dims))
+    def embed(self, texts: list[str], dims: int | None = None) -> list[list[float]]:
+        native = default_dims(self.model_name)
+        target_dims = native if dims is None else dims
+        check_dims(target_dims, native=native)
+        model = self._model_instance()
+        runtime_dim = getattr(model, "embedding_size", None)
+        if isinstance(runtime_dim, int) and runtime_dim > 0 and target_dims > runtime_dim:
+            check_dims(target_dims, native=runtime_dim)
+        return as_float_matrix(model.embed(texts, dim=target_dims))
 
     def rerank(
         self, query: str, docs: list[str], top_n: int | None = None

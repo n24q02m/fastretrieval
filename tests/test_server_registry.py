@@ -147,3 +147,57 @@ def test_fr_repos_are_registered_models() -> None:
 
     supported = {model["model"] for model in TextEmbedding.list_supported_models()}
     assert set(FR_ALIASES.values()) <= supported
+
+
+def test_default_dims_uses_native_width() -> None:
+    assert registry.default_dims("qwen3-0.6b") == 1024
+    assert registry.default_dims("minilm-l6-v2") == 384
+    assert registry.default_dims("custom/local-model") == registry.DIM_MAX
+
+
+def test_session_embed_rejects_dims_above_native(monkeypatch: pytest.MonkeyPatch) -> None:
+    session = registry.get_backend("minilm-l6-v2", "embed")
+    loaded = False
+
+    def _fail_load():
+        nonlocal loaded
+        loaded = True
+        raise AssertionError("model should not load for out-of-range dims")
+
+    monkeypatch.setattr(session, "_model_instance", _fail_load)
+    with pytest.raises(ValueError, match="between 32 and 384"):
+        session.embed(["hello"], dims=512)
+    assert not loaded
+
+
+def test_session_embed_defaults_to_native_dim(monkeypatch: pytest.MonkeyPatch) -> None:
+    session = registry.get_backend("minilm-l6-v2", "embed")
+    seen: list[int] = []
+
+    class _Dummy:
+        embedding_size = 384
+
+        def embed(self, texts: list[str], dim: int = 384) -> list[list[float]]:
+            seen.append(dim)
+            return [[0.1] * dim for _ in texts]
+
+    monkeypatch.setattr(session, "_model_instance", lambda: _Dummy())
+    vectors = session.embed(["hello"])
+    assert seen == [384]
+    assert len(vectors[0]) == 384
+
+
+def test_session_embed_validates_custom_model_runtime_dim(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    session = registry.get_backend("custom/local-model", "embed")
+
+    class _CustomDummy:
+        embedding_size = 512
+
+        def embed(self, texts: list[str], dim: int = 512) -> list[list[float]]:
+            return [[0.1] * dim for _ in texts]
+
+    monkeypatch.setattr(session, "_model_instance", lambda: _CustomDummy())
+    with pytest.raises(ValueError, match="between 32 and 512"):
+        session.embed(["hello"], dims=1024)
