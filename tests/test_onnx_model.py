@@ -470,6 +470,7 @@ def test_session_without_config_uses_default_cpu_settings(model: ConcreteOnnxMod
     )
     options = mock_ort.SessionOptions.return_value
     assert options.enable_mem_pattern is False
+    assert options.enable_mem_reuse is False
     assert options.graph_optimization_level == 99
 
 
@@ -480,3 +481,46 @@ def test_empty_extra_session_options_leave_the_options_untouched():
     ConcreteOnnxModel.add_extra_session_options(session_options, {})
 
     assert vars(session_options) == {}
+
+
+def test_cpu_q4f16_warns_once_per_process(model: ConcreteOnnxModel, mock_ort, monkeypatch):
+    import warnings as py_warnings
+
+    import fastretrieval.common.onnx_model as onnx_model_mod
+
+    monkeypatch.setattr(onnx_model_mod, "_WARNED_CPU_Q4F16_MODELS", set())
+
+    with py_warnings.catch_warnings(record=True) as first:
+        py_warnings.simplefilter("always")
+        model._instantiate_onnx_session(Path("dummy") / "model_q4f16.onnx")
+
+    q4f16_first = [
+        w for w in first if "CPUExecutionProvider" in str(w.message) and "INT8" in str(w.message)
+    ]
+    assert len(q4f16_first) == 1
+
+    with py_warnings.catch_warnings(record=True) as second:
+        py_warnings.simplefilter("always")
+        model._instantiate_onnx_session(Path("dummy") / "model_q4f16.onnx")
+
+    q4f16_second = [w for w in second if "CPUExecutionProvider" in str(w.message)]
+    assert q4f16_second == []
+
+
+def test_cuda_q4f16_does_not_warn_cpu_q4f16(model: ConcreteOnnxModel, mock_ort, monkeypatch):
+    import warnings as py_warnings
+
+    import fastretrieval.common.onnx_model as onnx_model_mod
+
+    monkeypatch.setattr(onnx_model_mod, "_WARNED_CPU_Q4F16_MODELS", set())
+    mock_ort.get_available_providers.return_value = [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider",
+    ]
+    mock_ort.InferenceSession.return_value.get_providers.return_value = ["CUDAExecutionProvider"]
+
+    with py_warnings.catch_warnings(record=True) as recorded:
+        py_warnings.simplefilter("always")
+        model._instantiate_onnx_session(Path("dummy") / "model_q4f16.onnx")
+
+    assert [w for w in recorded if "Q4F16 ONNX model" in str(w.message)] == []

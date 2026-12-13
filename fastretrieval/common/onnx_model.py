@@ -41,6 +41,10 @@ def _require_onnxruntime() -> None:
         )
 
 
+# Track q4f16 CPU warnings so each filename warns at most once per process.
+_WARNED_CPU_Q4F16_MODELS: set[str] = set()
+
+
 # Holds type of the embedding result
 T = TypeVar("T")
 
@@ -153,9 +157,10 @@ class OnnxModel(Generic[T]):
         if config.parallel_execution:
             so.execution_mode = ort.ExecutionMode.ORT_PARALLEL  # type: ignore[possibly-missing-attribute]
         so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL  # type: ignore[possibly-missing-attribute]
-        # Disable memory pattern optimization to prevent ORT from retaining
-        # peak-sized buffers across inferences with varying sequence lengths.
+        # Disable memory pattern and memory reuse to prevent ORT from retaining
+        # peak-sized arena buffers or aliasing slots across varying sequence lengths.
         so.enable_mem_pattern = False
+        so.enable_mem_reuse = False
 
         if config.threads is not None:
             so.intra_op_num_threads = config.threads
@@ -183,17 +188,33 @@ class OnnxModel(Generic[T]):
 
         session = ort.InferenceSession(str(model_path), providers=onnx_providers, sess_options=so)
         input_names = [node.name for node in session.get_inputs()]
-        logger.info(f"ONNX session created with providers: {session.get_providers()}")
-        if "CUDAExecutionProvider" in requested_provider_names:
-            current_providers = session.get_providers()
-            if "CUDAExecutionProvider" not in current_providers:
-                warnings.warn(
-                    f"Attempt to set CUDAExecutionProvider failed. Current providers: {current_providers}."
-                    "If you are using CUDA 12.x, install onnxruntime-gpu via "
-                    "`pip install onnxruntime-gpu --extra-index-url https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/onnxruntime-cuda-12/pypi/simple/`",
-                    RuntimeWarning,
-                    stacklevel=2,
-                )
+        active_providers = session.get_providers()
+        logger.info(f"ONNX session created with providers: {active_providers}")
+        if (
+            "CUDAExecutionProvider" in requested_provider_names
+            and "CUDAExecutionProvider" not in active_providers
+        ):
+            warnings.warn(
+                f"Attempt to set CUDAExecutionProvider failed. Current providers: {active_providers}."
+                "If you are using CUDA 12.x, install onnxruntime-gpu via "
+                "`pip install onnxruntime-gpu --extra-index-url https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/onnxruntime-cuda-12/pypi/simple/`",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+        is_cpu_only = (
+            "CUDAExecutionProvider" not in active_providers
+            and "DmlExecutionProvider" not in active_providers
+        )
+        warn_key = model_path.name.lower()
+        if "q4f16" in warn_key and is_cpu_only and warn_key not in _WARNED_CPU_Q4F16_MODELS:
+            _WARNED_CPU_Q4F16_MODELS.add(warn_key)
+            q4f16_msg = (
+                f"Running Q4F16 ONNX model ({model_path.name}) on CPUExecutionProvider. "
+                "Q4F16 uses FP16 activations intended for GPU execution providers; "
+                "prefer the INT8 variant (model_quantized.onnx) on CPU for better speed and numerical stability."
+            )
+            warnings.warn(q4f16_msg, RuntimeWarning, stacklevel=2)
+            logger.warning(q4f16_msg)
         return session, input_names
 
     @staticmethod
