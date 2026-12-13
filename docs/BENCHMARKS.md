@@ -53,6 +53,11 @@ Measured on `2026-11-26T16:19:59Z` with `fastretrieval 1.16.0`, `fastembed 0.9.1
 3. **Artifact size vs CPU INT8 throughput tradeoff**: `n24q02m/fr-all-MiniLM-L6-v2` reduces model artifact size by ~3.9x (`23 MB` vs `90 MB`) and keeps cosine similarity at `0.957862` (`min=0.937147`) against FP32, while dynamic INT8 `MatMulInteger` execution on non-VNNI x86 CPUs (`Family 6 Model 158`) runs slower than FP32 (`14.13` vs `50.82` docs/s). When maximum CPU throughput on older x86 hardware matters more than disk footprint, registering an FP32 ONNX artifact via `CustomModelSpec` restores full FP32 speed.
 4. **Built-in L2 normalization on multilingual MiniLM**: `n24q02m/fr-paraphrase-multilingual-MiniLM-L12-v2` emits unit-normalized vectors (`max_dev = 0.0`) and achieved `1.336x` higher throughput (`17.90` vs `13.40` docs/s) than `fastembed`'s unnormalized `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (`norm_max_dev = 3.637845`, `mean cosine = 0.979797`).
 
+## ONNX Runtime Session Notes
+
+- **Arena & Buffer Lifecycle**: `OnnxModel` disables both `enable_mem_pattern` and `enable_mem_reuse` in `onnxruntime.SessionOptions` so ONNX Runtime does not retain peak-sized buffers or alias arena slots across variable-length document batches.
+- **CPU vs GPU Variant Selection**: Built-in `Q4F16` artifacts (`model_q4f16.onnx`) use FP16 activations designed for GPU execution providers (`CUDAExecutionProvider`, `DmlExecutionProvider`). Running `Q4F16` on `CPUExecutionProvider` emits a once-per-process `RuntimeWarning`; prefer the default INT8 (`model_quantized.onnx`) variant on CPU.
+
 ## CI Coverage Note
 
 Standard CI runs (`pytest -m "not integration"`) execute unit and schema/contract tests in [`tests/test_benchmarks.py`](../tests/test_benchmarks.py) with stubbed worker execution so CI enforces `>= 95%` coverage without downloading Hugging Face models. Live end-to-end comparison remains reproducibly runnable locally via `uv run python benchmarks/run_vs_fastembed.py`.

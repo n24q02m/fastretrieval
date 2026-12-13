@@ -524,16 +524,16 @@ with a `DeprecationWarning`. Imports of `qwen3_embed` submodules are not forward
 
 ## Releases and Deployment
 
-Releases are cut only by a manual `workflow_dispatch` of [`.github/workflows/cd.yml`](.github/workflows/cd.yml) with `release_type=beta` or `release_type=stable`; merging to `main` never releases. The workflow runs python-semantic-release (v10) and publishes the version to [PyPI](https://pypi.org/project/fastretrieval/) via Trusted Publishing (`PUBLISH_PYPI=true`). Before any release, the `readme-sync` job verifies that `pyproject.toml` points at the README shipped to the registry, so README edits pass through the same gate. The Docker, MCP-registry, and downstream-notify jobs in the CD template are gated off for this repo (`PUBLISH_DOCKER`, `PUBLISH_MCP_REGISTRY`, and `NOTIFY_DOWNSTREAM` are unset).
+Releases are cut only by a manual `workflow_dispatch` of [`.github/workflows/cd.yml`](.github/workflows/cd.yml) with `release_type=beta` or `release_type=stable`; merging to `main` never releases. The workflow runs python-semantic-release (v10), publishes the version to [PyPI](https://pypi.org/project/fastretrieval/) via Trusted Publishing (`PUBLISH_PYPI=true`), and on stable releases dispatches [`homebrew-tap`](https://github.com/n24q02m/homebrew-tap) and [`scoop-bucket`](https://github.com/n24q02m/scoop-bucket) via `bump-taps`. Before any release, the `readme-sync` job verifies that `pyproject.toml` points at the README shipped to the registry, so README edits pass through the same gate. The Docker, MCP-registry, and downstream-notify jobs in the CD template are gated off for this repo (`PUBLISH_DOCKER`, `PUBLISH_MCP_REGISTRY`, and `NOTIFY_DOWNSTREAM` are unset).
 
 The public reference page is [docs.n24q02m.com/fastretrieval/overview/](https://docs.n24q02m.com/fastretrieval/overview/). `fastretrieval` is a library: it ships no MCP endpoint and has no hosted deployment.
 
 ## Related Projects
 
-- [wet-mcp](https://github.com/n24q02m/wet-mcp) -- MCP web search server with vector-based docs search, uses fastretrieval for local embedding
-- [mnemo-mcp](https://github.com/n24q02m/mnemo-mcp) -- MCP memory server with semantic search powered by fastretrieval
-- [better-code-review-graph](https://github.com/n24q02m/better-code-review-graph) -- Knowledge graph for code reviews, uses fastretrieval for local ONNX embedding
-- [modalcom-ai-workers](https://github.com/n24q02m/modalcom-ai-workers) -- GPU-serverless workers that convert Qwen3 models to ONNX/GGUF format
+- [wet](https://github.com/n24q02m/wet) -- MCP web search server with vector-based docs search, uses fastretrieval for local embedding
+- [mnemo](https://github.com/n24q02m/mnemo) -- MCP memory server with semantic search powered by fastretrieval
+- [crg](https://github.com/n24q02m/crg) -- Knowledge graph for code reviews, uses fastretrieval for local ONNX embedding
+- [hull](https://github.com/n24q02m/hull) -- Shared runtime core for the `wet`, `crg`, and `mnemo` stack
 
 ## Contributing
 

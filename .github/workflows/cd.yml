@@ -512,3 +512,67 @@ jobs:
 
       - name: Publish to MCP Registry
         run: ./mcp-publisher publish
+
+  # ============================================================================
+  # Downstream taps (Homebrew & Scoop): check reachability on beta, dispatch on stable
+  # ============================================================================
+  bump-taps:
+    name: Bump Homebrew tap and Scoop bucket
+    needs: [release, publish-pypi]
+    if: needs.release.outputs.released == 'true' && vars.PUBLISH_PYPI == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+          disable-telemetry: true
+
+      - name: Wait for PyPI to serve the release
+        run: |
+          set -uo pipefail
+          url="https://pypi.org/pypi/fastretrieval/$VERSION/json"
+          for _ in $(seq 1 40); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$url")" = "200" ] && { echo "PyPI serves fastretrieval $VERSION"; exit 0; }
+            sleep 15
+          done
+          echo "::error::PyPI does not serve fastretrieval $VERSION after 10 minutes"
+          exit 1
+
+      - name: Generate GitHub App Token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.CI_APP_ID }}
+          private-key: ${{ secrets.CI_APP_KEY }}
+          owner: n24q02m
+          repositories: homebrew-tap,scoop-bucket
+          permission-actions: write
+
+      - name: Check the tap and bucket cd.yml are reachable (beta)
+        if: needs.release.outputs.is_prerelease == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          for repo in homebrew-tap scoop-bucket; do
+            state=$(gh api "repos/n24q02m/$repo/actions/workflows/cd.yml" --jq .state)
+            [ "$state" = "active" ] || { echo "::error::n24q02m/$repo cd.yml is $state"; exit 1; }
+            echo "n24q02m/$repo cd.yml: $state (dispatch runs on stable only)"
+          done
+
+      - name: Dispatch the tap and bucket cd.yml (stable)
+        if: needs.release.outputs.is_prerelease != 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          for repo in homebrew-tap scoop-bucket; do
+            gh workflow run cd.yml -R "n24q02m/$repo" -f package=fastretrieval -f version="$VERSION"
+            echo "dispatched n24q02m/$repo cd.yml package=fastretrieval version=$VERSION"
+          done
