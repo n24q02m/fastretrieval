@@ -22,7 +22,6 @@ from fastapi import FastAPI, HTTPException, status  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 from fastretrieval.server import __version__, registry  # noqa: E402
-from fastretrieval.server.registry import DIM_MAX  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +29,7 @@ logger = logging.getLogger(__name__)
 class EmbedRequest(BaseModel):
     model: str = "qwen3-0.6b"
     input: list[str]
-    dims: int = DIM_MAX
+    dims: int | None = None
 
 
 class EmbedResponse(BaseModel):
@@ -98,14 +97,13 @@ async def models() -> ModelsResponse:
 @app.post("/embed", response_model=EmbedResponse)
 async def embed(req: EmbedRequest) -> EmbedResponse:
     backend = registry.get_backend(req.model, "embed")
+    resolved = registry.resolve_model(req.model, "embed")
+    dims = req.dims if req.dims is not None else registry.default_dims(resolved)
     try:
-        vectors = await asyncio.to_thread(backend.embed, req.input, req.dims)
+        vectors = await asyncio.to_thread(backend.embed, req.input, dims)
     except Exception as exc:  # mapped below; FastAPI re-raises HTTPException unchanged
         raise _backend_error(exc) from exc
-    resolved = registry.resolve_model(req.model, "embed")
-    return EmbedResponse(
-        data=vectors, model=resolved, dims=len(vectors[0]) if vectors else req.dims
-    )
+    return EmbedResponse(data=vectors, model=resolved, dims=len(vectors[0]) if vectors else dims)
 
 
 @app.post("/rerank", response_model=RerankResponse)
