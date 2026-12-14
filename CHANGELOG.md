@@ -2,6 +2,29 @@
 
 <!-- version list -->
 
+## v1.18.4-beta.1 (2026-12-14)
+
+### Bug Fixes
+
+- Document long-context int8 quantization caveat in benchmarks
+  ([#249](https://github.com/n24q02m/fastretrieval/pull/249),
+  [`1735141`](https://github.com/n24q02m/fastretrieval/commit/1735141b9459aadf8f286ea96460600b1e7a6ec3))
+
+- Recommend fp32 or fp16 on cpu in q4f16 runtime warning
+  ([#250](https://github.com/n24q02m/fastretrieval/pull/250),
+  [`10691b6`](https://github.com/n24q02m/fastretrieval/commit/10691b617b63c36444575a567c80599d452fbb1a))
+
+- **deps**: Update ghcr.io/astral-sh/uv:latest docker digest to 9e1afff
+  ([#246](https://github.com/n24q02m/fastretrieval/pull/246),
+  [`c3a2306`](https://github.com/n24q02m/fastretrieval/commit/c3a2306113b47d5691bb6bf1377080ed1065b61e))
+
+- **deps**: Update patch dependencies ([#247](https://github.com/n24q02m/fastretrieval/pull/247),
+  [`bdbf6fa`](https://github.com/n24q02m/fastretrieval/commit/bdbf6fa62ed345e42310f2b78d1491ec9b3f72b0))
+
+- **deps**: Update ty to >=1.2.0 ([#248](https://github.com/n24q02m/fastretrieval/pull/248),
+  [`3cd3061`](https://github.com/n24q02m/fastretrieval/commit/3cd3061f219d12a2492477d32b41bb81a994fad1))
+
+
 ## v1.18.3 (2026-12-13)
 
 
