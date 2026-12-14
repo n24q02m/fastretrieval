@@ -56,7 +56,8 @@ Measured on `2026-11-26T16:19:59Z` with `fastretrieval 1.16.0`, `fastembed 0.9.1
 ## ONNX Runtime Session Notes
 
 - **Arena & Buffer Lifecycle**: `OnnxModel` disables both `enable_mem_pattern` and `enable_mem_reuse` in `onnxruntime.SessionOptions` so ONNX Runtime does not retain peak-sized buffers or alias arena slots across variable-length document batches.
-- **CPU vs GPU Variant Selection**: Built-in `Q4F16` artifacts (`model_q4f16.onnx`) use FP16 activations designed for GPU execution providers (`CUDAExecutionProvider`, `DmlExecutionProvider`). Running `Q4F16` on `CPUExecutionProvider` emits a once-per-process `RuntimeWarning`; prefer the default INT8 (`model_quantized.onnx`) variant on CPU.
+- **CPU vs GPU Variant Selection**: Built-in `Q4F16` artifacts (`model_q4f16.onnx`) use FP16 activations designed for GPU execution providers (`CUDAExecutionProvider`, `DmlExecutionProvider`). On `CPUExecutionProvider`, `Q4F16` runs slower than FP32 (`0.513x-0.643x`) and emits a once-per-process `RuntimeWarning`; use FP32 or INT8 (`model_quantized.onnx`) on CPU depending on sequence length and recall requirements.
+- **Long-Context INT8 Quality Caveat**: Dynamic INT8 quantization can lose significant cosine fidelity on long-context workloads compared to FP32/FP16 (`qwen3_0.6b` INT8 measured `0.8235` long-context cosine vs `>= 0.85` target with `20.51%` stale override rate; `nomic_v1_5` INT8 measured `0.6589` long-context cosine, and `Q4F16` query cosine `0.8450`). For long-context retrieval where recall is critical, prefer an FP32/FP16 artifact via `CustomModelSpec` instead of INT8.
 
 ## CI Coverage Note
 
