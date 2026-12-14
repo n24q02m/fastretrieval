@@ -211,7 +211,8 @@ class OnnxModel(Generic[T]):
             q4f16_msg = (
                 f"Running Q4F16 ONNX model ({model_path.name}) on CPUExecutionProvider. "
                 "Q4F16 uses FP16 activations intended for GPU execution providers; "
-                "prefer the INT8 variant (model_quantized.onnx) on CPU for better speed and numerical stability."
+                "prefer an FP32 (model.onnx) or FP16 variant on CPU for long-context recall fidelity, "
+                "or INT8 (model_quantized.onnx) for short-context speed/footprint tradeoffs."
             )
             warnings.warn(q4f16_msg, RuntimeWarning, stacklevel=2)
             logger.warning(q4f16_msg)
