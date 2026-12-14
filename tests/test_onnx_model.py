@@ -495,7 +495,11 @@ def test_cpu_q4f16_warns_once_per_process(model: ConcreteOnnxModel, mock_ort, mo
         model._instantiate_onnx_session(Path("dummy") / "model_q4f16.onnx")
 
     q4f16_first = [
-        w for w in first if "CPUExecutionProvider" in str(w.message) and "INT8" in str(w.message)
+        w
+        for w in first
+        if "CPUExecutionProvider" in str(w.message)
+        and "FP32" in str(w.message)
+        and "INT8" in str(w.message)
     ]
     assert len(q4f16_first) == 1
 
