@@ -2,6 +2,35 @@
 
 <!-- version list -->
 
+## v1.18.5-beta.1 (2026-12-18)
+
+### Bug Fixes
+
+- Align osv-scanner ignoreUntil config key
+  ([#257](https://github.com/n24q02m/fastretrieval/pull/257),
+  [`1f9782d`](https://github.com/n24q02m/fastretrieval/commit/1f9782d0ae4ca80380e9cbecc40f9ed8f2396d67))
+
+- **deps**: Lock file maintenance ([#256](https://github.com/n24q02m/fastretrieval/pull/256),
+  [`1ec40ae`](https://github.com/n24q02m/fastretrieval/commit/1ec40ae32806f74dfeb33a0ee4fc1b1a5e39636a))
+
+- **deps**: Lock file maintenance ([#253](https://github.com/n24q02m/fastretrieval/pull/253),
+  [`d5f6063`](https://github.com/n24q02m/fastretrieval/commit/d5f60637d5c3a9c3f7b22c1c1fbe6a097242c092))
+
+- **deps**: Update ghcr.io/astral-sh/uv:latest docker digest to 63f0732
+  ([#254](https://github.com/n24q02m/fastretrieval/pull/254),
+  [`686321e`](https://github.com/n24q02m/fastretrieval/commit/686321e53dcab7119e3f62ef5fa1e4b248336051))
+
+- **deps**: Update minor dependencies ([#251](https://github.com/n24q02m/fastretrieval/pull/251),
+  [`162ea4a`](https://github.com/n24q02m/fastretrieval/commit/162ea4ae405703547ea1b86c1d6f2273268be5bb))
+
+- **deps**: Update non-major dev dependencies
+  ([#252](https://github.com/n24q02m/fastretrieval/pull/252),
+  [`f044a57`](https://github.com/n24q02m/fastretrieval/commit/f044a5754e2a546928fcf9d72fc2e51f42d3c28f))
+
+- **deps**: Update patch dependencies ([#255](https://github.com/n24q02m/fastretrieval/pull/255),
+  [`5f8d86e`](https://github.com/n24q02m/fastretrieval/commit/5f8d86e49080af12c4ae2b91c087a5d0c327f7f3))
+
+
 ## v1.18.4 (2026-12-14)
 
 
