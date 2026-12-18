@@ -4,5 +4,5 @@
 
 [[IgnoredVulns]]
 id = "PYSEC-2026-2447"
-effectiveUntil = 2027-03-01
+ignoreUntil = 2027-03-01
 reason = "diskcache 5.6.3 has no fixed upstream release (transitive via llama-cpp-python); used only for local model cache directory, never deserializes untrusted external data."
