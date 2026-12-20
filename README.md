@@ -80,6 +80,7 @@ loading an ONNX model raises an `ImportError` that says so.
 - [Benchmarks](docs/BENCHMARKS.md)
 - [Related Projects](#related-projects)
 - [Contributing](#contributing)
+- [Sponsors & Commercial Support](#sponsors--commercial-support)
 - [License](#license)
 
 ## Features
@@ -538,6 +539,12 @@ The public reference page is [docs.n24q02m.com/fastretrieval/overview/](https://
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Sponsors & Commercial Support
+
+This project is open source under the Apache-2.0 license and free to use. If it saves your team time, consider backing ongoing maintenance via [GitHub Sponsors](https://github.com/sponsors/n24q02m) ($5, $25, $100 monthly, or custom amount).
+
+Need custom MCP integration, self-hosted hardening, or scoped commercial support ($199 setup, $399 custom MCP sprint, $100/mo advisory)? See [Sponsors & Support](https://docs.n24q02m.com/support/) or email [contact@n24q02m.com](mailto:contact@n24q02m.com).
 
 ## License
 
