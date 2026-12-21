@@ -153,6 +153,7 @@ jobs:
         uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
         with:
           mode: firewall
+          shims: false
 
       # --extra server: the HTTP surface's tests live in tests/test_server_*.py. Without the
       # extra they importorskip, so the jobs below would report green while the surface
@@ -420,6 +421,7 @@ jobs:
         uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
         with:
           mode: firewall
+          shims: false
 
       # Restore and save are separate steps on purpose. The combined `actions/cache`
       # step writes the cache from a post-job step, and post-job steps are SKIPPED
@@ -593,6 +595,7 @@ jobs:
         uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
         with:
           mode: firewall
+          shims: false
 
       - name: Convert a tiny model end to end
         env:
