@@ -2,6 +2,43 @@
 
 <!-- version list -->
 
+## v1.19.0-beta.1 (2026-12-22)
+
+### Bug Fixes
+
+- Remove redundant repo FUNDING.yml in favor of org default
+  ([#262](https://github.com/n24q02m/fastretrieval/pull/262),
+  [`af8617b`](https://github.com/n24q02m/fastretrieval/commit/af8617b52eb760001f4e4ba1ca61ca99ff30445a))
+
+- **deps**: Lock file maintenance ([#264](https://github.com/n24q02m/fastretrieval/pull/264),
+  [`53ed55d`](https://github.com/n24q02m/fastretrieval/commit/53ed55d35910fe1229b1cef50505262a95a3f560))
+
+- **deps**: Lock file maintenance ([#260](https://github.com/n24q02m/fastretrieval/pull/260),
+  [`604f9dd`](https://github.com/n24q02m/fastretrieval/commit/604f9ddec40fb5a6c14a823942be768867edcb2e))
+
+- **deps**: Update fastapi to >=0.168.0 ([#259](https://github.com/n24q02m/fastretrieval/pull/259),
+  [`e34b281`](https://github.com/n24q02m/fastretrieval/commit/e34b281dfbdd191b3e143f3ffb0d61392885e6a0))
+
+- **deps**: Update patch dependencies ([#258](https://github.com/n24q02m/fastretrieval/pull/258),
+  [`4df38f6`](https://github.com/n24q02m/fastretrieval/commit/4df38f6e9ac25006efb63d144d58d72b7e6773e7))
+
+- **security**: Add time-bounded OSV exemption for unfixed pillow GHSA-rr9w-vmjp-9cg9
+  ([#265](https://github.com/n24q02m/fastretrieval/pull/265),
+  [`088b09d`](https://github.com/n24q02m/fastretrieval/commit/088b09daeed0d66f949a71cbcf536b720b20efb3))
+
+### Continuous Integration
+
+- Disable SocketDev/action shims on v1.4.0
+  ([#263](https://github.com/n24q02m/fastretrieval/pull/263),
+  [`6abb963`](https://github.com/n24q02m/fastretrieval/commit/6abb963f721c1a0981f3475d7ff7e9e70438f5f6))
+
+### Features
+
+- Add sponsors section and funding config
+  ([#261](https://github.com/n24q02m/fastretrieval/pull/261),
+  [`2fe876f`](https://github.com/n24q02m/fastretrieval/commit/2fe876f299a8635e3855fd95445c6204b62d7677))
+
+
 ## v1.18.5 (2026-12-18)
 
 
