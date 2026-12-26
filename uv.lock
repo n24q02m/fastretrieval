@@ -431,7 +431,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "fastapi", marker = "extra == 'server'", specifier = ">=0.168.0" },
+    { name = "fastapi", marker = "extra == 'server'", specifier = ">=0.168.3" },
     { name = "fastretrieval", extras = ["gguf", "image", "server"], marker = "extra == 'all'" },
     { name = "huggingface-hub", specifier = ">=1.33.0,<2.0" },
     { name = "llama-cpp-python", marker = "extra == 'gguf'", specifier = ">=0.3.38" },
@@ -443,8 +443,8 @@ requires-dist = [
     { name = "pydantic", marker = "extra == 'server'", specifier = ">=2.14.4,<3" },
     { name = "requests", specifier = ">=2.34.2" },
     { name = "tokenizers", specifier = ">=0.23.3,<1.0" },
-    { name = "tqdm", specifier = ">=4.70.1" },
-    { name = "uvicorn", marker = "extra == 'server'", specifier = ">=0.56.0" },
+    { name = "tqdm", specifier = ">=4.70.2" },
+    { name = "uvicorn", marker = "extra == 'server'", specifier = ">=0.58.0" },
 ]
 provides-extras = ["gguf", "image", "server", "all"]
 
@@ -458,7 +458,7 @@ dev = [
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "pytest-timeout", specifier = ">=2.4.0" },
     { name = "pytest-xdist", specifier = ">=3.9.0" },
-    { name = "ruff", specifier = ">=0.17.7" },
+    { name = "ruff", specifier = ">=0.17.8" },
     { name = "syrupy", specifier = ">=7.0.4" },
     { name = "ty", specifier = ">=1.5.0" },
 ]
