@@ -74,7 +74,7 @@ dev = [
     # The ONNX graph passes in fastretrieval.convert (cast fix-up, int8 and q4f16
     # quantization) run for real on tiny in-memory graphs in the unit suite; the
     # rest of convert/requirements.txt (torch, transformers) stays out.
-    "onnx>=1.23.2",
+    "onnx>=1.24.0",
     "onnxconverter-common>=1.16.0",
     "onnx-ir>=1.2.0",
 ]
