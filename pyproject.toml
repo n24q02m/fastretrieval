@@ -30,7 +30,7 @@ dependencies = [
     # at model load (fastretrieval/common/onnx_model.py) instead of the whole install
     # failing; lift the marker in the change that adopts the first cp315 wheel.
     "onnxruntime>1.20.0; python_version < '3.15'",
-    "tqdm>=4.70.1",
+    "tqdm>=4.70.2",
     "requests>=2.34.2",
     # Floor reflects the minimal stable Tokenizer/AddedToken/Encoding/encode_batch
     # API surface this package actually uses (stable since ~0.13), not "latest".
@@ -47,8 +47,8 @@ image = ["pillow>=13.0.0,<14.0"]
 # fastretrieval.server: the shared /embed + /rerank HTTP surface. The model
 # runtime itself is a base dependency, so only the ASGI stack is optional.
 server = [
-    "fastapi>=0.168.0",
-    "uvicorn>=0.56.0",
+    "fastapi>=0.168.3",
+    "uvicorn>=0.58.0",
     "pydantic>=2.14.4,<3",
 ]
 all = ["fastretrieval[gguf,image,server]"]
@@ -67,7 +67,7 @@ dev = [
     "pytest-xdist>=3.9.0",
     "pytest-timeout>=2.4.0",
     "syrupy>=7.0.4",
-    "ruff>=0.17.7",
+    "ruff>=0.17.8",
     "ty>=1.5.0",
     # fastapi.testclient.TestClient drives the server tests over ASGI.
     "httpx>=0.29.0",
