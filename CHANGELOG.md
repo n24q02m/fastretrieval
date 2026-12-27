@@ -2,6 +2,29 @@
 
 <!-- version list -->
 
+## v1.19.1-beta.1 (2026-12-27)
+
+### Bug Fixes
+
+- **deps**: Lock file maintenance ([#272](https://github.com/n24q02m/fastretrieval/pull/272),
+  [`be6d7a8`](https://github.com/n24q02m/fastretrieval/commit/be6d7a8b79c9de1904f837e5f9dd43d028e59dfc))
+
+- **deps**: Lock file maintenance ([#270](https://github.com/n24q02m/fastretrieval/pull/270),
+  [`d049cad`](https://github.com/n24q02m/fastretrieval/commit/d049cadb69702fdbb1eb5c89d02280713955d96c))
+
+- **deps**: Update minor dependencies ([#267](https://github.com/n24q02m/fastretrieval/pull/267),
+  [`240aa6c`](https://github.com/n24q02m/fastretrieval/commit/240aa6c35883894c5723530bbda4f90399bc6e8c))
+
+- **deps**: Update onnx to >=1.24.0 ([#271](https://github.com/n24q02m/fastretrieval/pull/271),
+  [`d6c2a8b`](https://github.com/n24q02m/fastretrieval/commit/d6c2a8b85548a1a6f0b119765f53a4ee37b4abaf))
+
+- **deps**: Update patch dependencies ([#266](https://github.com/n24q02m/fastretrieval/pull/266),
+  [`18e4914`](https://github.com/n24q02m/fastretrieval/commit/18e4914ba010e75dab9185f86661168748786c85))
+
+- **deps**: Update ty to >=1.5.0 ([#269](https://github.com/n24q02m/fastretrieval/pull/269),
+  [`143731f`](https://github.com/n24q02m/fastretrieval/commit/143731f625624fd706f4f6062ea4b474f2039011))
+
+
 ## v1.19.0 (2026-12-22)
 
 

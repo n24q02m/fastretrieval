@@ -381,7 +381,7 @@ wheels = [
 
 [[package]]
 name = "fastretrieval"
-version = "1.19.0"
+version = "1.19.1b1"
 source = { editable = "." }
 dependencies = [
     { name = "huggingface-hub" },
