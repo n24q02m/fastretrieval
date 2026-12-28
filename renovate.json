@@ -142,6 +142,14 @@
       "minimumReleaseAge": "7 days"
     },
     {
+      "description": "Hold tokenizers <1.0 until transformers lifts its tokenizers<0.24 upper bound (#268).",
+      "matchPackageNames": [
+        "tokenizers"
+      ],
+      "allowedVersions": "<1.0",
+      "minimumReleaseAge": "7 days"
+    },
+    {
       "description": "Pin Node.js runtime to 24.x",
       "matchPackageNames": [
         "node"
