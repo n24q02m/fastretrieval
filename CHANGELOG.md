@@ -2,6 +2,21 @@
 
 <!-- version list -->
 
+## v1.19.2-beta.1 (2026-12-29)
+
+### Bug Fixes
+
+- **deps**: Hold tokenizers below 1.0 in Renovate
+  ([#273](https://github.com/n24q02m/fastretrieval/pull/273),
+  [`ea20914`](https://github.com/n24q02m/fastretrieval/commit/ea209141eaaccf759ee410bdb145ec4559be4947))
+
+- **deps**: Lock file maintenance ([#275](https://github.com/n24q02m/fastretrieval/pull/275),
+  [`b1af9eb`](https://github.com/n24q02m/fastretrieval/commit/b1af9ebce2cb4565a45604021f2a56782feb9cee))
+
+- **deps**: Update fastapi to >=0.168.4 ([#274](https://github.com/n24q02m/fastretrieval/pull/274),
+  [`9572fbb`](https://github.com/n24q02m/fastretrieval/commit/9572fbb5da5f68f6695c6951c566df2a69b6e559))
+
+
 ## v1.19.1 (2026-12-27)
 
 
